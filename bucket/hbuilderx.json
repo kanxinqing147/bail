@@ -1,0 +1,93 @@
+{
+    "version": "5.39.2026120809",
+    "description": "Lightweight and powerful IDE by DCloud for Vue, HTML5, and uni-app development.",
+    "homepage": "https://www.dcloud.io/hbuilderx.html",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://hx.dcloud.net.cn/license"
+    },
+    "suggest": {
+        "vcredist": "extras/vcredist2022"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://download1.dcloud.net.cn/download/HBuilderX.5.39.2026120809.zip",
+            "hash": "64ef4051c34146a79343255bff1f6e6e1201a7b6accecbbe1e7eff90d70b94cc"
+        }
+    },
+    "extract_dir": "HBuilderX",
+    "pre_install": [
+        "if (Test-Path \"$persist_dir\\plugins\") {",
+        "    Get-ChildItem \"$dir\\plugins\" -Directory | ForEach-Object {",
+        "        $target = Join-Path \"$persist_dir\\plugins\" $_.Name",
+        "        if (Test-Path $target) { Remove-Item $target -Recurse -Force }",
+        "        Move-Item $_.FullName $target",
+        "    }",
+        "    Get-ChildItem \"$dir\\plugins\" -File | ForEach-Object {",
+        "        Move-Item $_.FullName (Join-Path \"$persist_dir\\plugins\" $_.Name) -Force",
+        "    }",
+        "}"
+    ],
+    "post_install": [
+        "$maps = @(",
+        "    @{ Link = \"$env:APPDATA\\HBuilder X\"; Target = \"$persist_dir\\data\\roaming\" },",
+        "    @{ Link = \"$env:LOCALAPPDATA\\HBuilder X\"; Target = \"$persist_dir\\data\\local\" }",
+        ")",
+        "foreach ($m in $maps) {",
+        "    if (!(Test-Path $m.Target)) { New-Item $m.Target -ItemType Directory -Force | Out-Null }",
+        "    if (Test-Path $m.Link) {",
+        "        $item = Get-Item $m.Link -Force",
+        "        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {",
+        "            $item.Delete()",
+        "        } else {",
+        "            Copy-Item \"$($m.Link)\\*\" $m.Target -Recurse -Force -ErrorAction SilentlyContinue",
+        "            Remove-Item $m.Link -Recurse -Force",
+        "        }",
+        "    }",
+        "    New-Item -ItemType Junction -Path $m.Link -Target $m.Target | Out-Null",
+        "}"
+    ],
+    "post_uninstall": [
+        "if ($cmd -eq 'uninstall') {",
+        "    foreach ($link in \"$env:APPDATA\\HBuilder X\", \"$env:LOCALAPPDATA\\HBuilder X\") {",
+        "        if (Test-Path $link) {",
+        "            $item = Get-Item $link -Force",
+        "            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {",
+        "                $item.Delete()",
+        "            }",
+        "        }",
+        "    }",
+        "}"
+    ],
+    "bin": [
+        [
+            "HBuilderX.exe",
+            "hbuilderx"
+        ],
+        [
+            "cli.exe",
+            "hx-cli"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "HBuilderX.exe",
+            "HBuilderX"
+        ]
+    ],
+    "persist": [
+        "data",
+        "plugins"
+    ],
+    "checkver": {
+        "url": "https://download1.dcloud.net.cn/hbuilderx/release.json",
+        "jsonpath": "$.version"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://download1.dcloud.net.cn/download/HBuilderX.$version.zip"
+            }
+        }
+    }
+}
